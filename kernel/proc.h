@@ -95,18 +95,21 @@ bool is_protected_daemon(const char* path);
 // shed early under ZRAM swap pressure (12-35% MemAvailable) without disrupting interactive
 // extensions such as Share.appex or Folder.appex.
 bool is_early_shed_appex(const char* path);
-// When the guest sheds under host memory pressure, by how much memory the host has. The
-// levels are percentages of MemTotal, each floored at a size in bytes: Android's own killer
-// keeps margins of a size, not a share, so on an 8 GB phone 12% (about 0.9 GB) is already
-// inside them, and the panel app is killed whole before the guest has shed anything.
+// When the guest sheds under host memory pressure, by how much memory the host has: below
+// each level of MemAvailable (a share of MemTotal) a wider set of processes is shed. Each is
+// floored at a size in bytes, so where memory is ample nothing changes, and on an 8 GB phone
+// (about 7.5 GB of MemTotal, 12% being under 0.9 GB) the guest starts giving memory back
+// while Android still has some. Interactive extensions keep their level whatever the host.
 struct ShedLevels {
-  long low_pct;     // below it, every on-demand extension is shed (12% where memory is ample)
-  long severe_pct;  // below it, WebKit helpers and non-core daemons too (6%)
-  long early_pct;   // below it, idle widget/poster extensions are counted for early shedding (35%)
-  int appex_min;    // early shedding needs more than this many of them alive (16)
-  int appex_max;    // and over this many sheds them whatever swap is used (32)
+  long ondemand_pct;     // below it, idle on-demand extensions (widgets, posters) whatever
+                         // their number (12% where memory is ample, 1.2 GB at least)
+  long interactive_pct;  // below it, interactive extensions too (Share.appex, Folder.appex): 12%
+  long severe_pct;       // below it, WebKit helpers and non-core daemons (6%, 600 MB at least)
 };
 ShedLevels shed_levels(long total_kb);
+// The tier a guest process at path is shed in with pct% of host memory available (0 first,
+// then 1), or -1 when it is not shed at that level.
+int shed_tier(const char* path, long pct, const ShedLevels& levels);
 // Whether tier-0 early-shed .appex extensions should be shed given /proc/meminfo counters
 // and the current live early-shed .appex count (accounts for Android ZRAM swap pressure).
 bool should_shed_tier0(long total_kb, long avail_kb, long swap_total_kb, long swap_free_kb,
