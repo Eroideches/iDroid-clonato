@@ -7,8 +7,8 @@ final class PhoneDisplay {
     static final String PIXEL_PERFECT = "pixel-perfect";
     static final int AUTO = -1;
     // 360 pt at 3x is 1080 pixels wide: on the many 1080 x 2340 (19.5:9) phones, such as the
-    // Galaxy A56, the tall-screen height below makes it exactly the panel's own pixels, so iOS
-    // draws no pixel the screen does not show and nothing is scaled on the way to the panel.
+    // Galaxy A56, the tall-screen height below makes it exactly the panel's resolution, so iOS
+    // draws no more pixels than the screen has. kernel/identity.cpp accepts the same widths.
     static final int[] WIDTHS = {320, 346, 360, 390, 406, 460, 520};
     private final int shortSide, longSide;
     final int points, quality, scale, width, height;
@@ -73,7 +73,7 @@ final class PhoneDisplay {
 
     boolean standard() { return width == 1170 && height == 2532; }
 
-    /** Whether the iPhone's pixels are exactly the host panel's, in portrait. */
+    /** Whether the iPhone's resolution is the host panel's, in portrait (the view may still scale it). */
     boolean nativeFit() { return shortSide > 0 && width == shortSide && height == longSide; }
     String mode() { return width + "x" + height; }
 }

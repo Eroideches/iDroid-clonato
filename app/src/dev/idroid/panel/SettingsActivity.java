@@ -845,11 +845,10 @@ public final class SettingsActivity extends Activity {
         }, "delete system files").start();
     }
 
-    /** A width in points, and whether at 3× it is this screen's own pixels. */
+    /** A width in points, and whether at 3× it is this screen's resolution. */
     private String pointsLabel(int points) {
-        String label = getString(R.string.phone_points, points);
-        return Device.phoneDisplay(this, points, 3).nativeFit()
-                ? label + " · " + getString(R.string.phone_points_native) : label;
+        return getString(Device.phoneDisplay(this, points, 3).nativeFit()
+                ? R.string.phone_points_native : R.string.phone_points, points);
     }
 
     /** A backing scale and its pixels; at 2× iOS has no status-bar layout, so the clock is not shown. */
