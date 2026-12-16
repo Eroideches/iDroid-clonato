@@ -38,6 +38,10 @@ public final class PhoneDisplayTest {
         PhoneDisplay a56Stock = new PhoneDisplay(390, 3, false, 1080, 2340);
         if (!a56Stock.spec().equals("1170x2538@3") || a56Stock.nativeFit()) throw new AssertionError(a56Stock.spec());
         if (new PhoneDisplay(360, 3).nativeFit()) throw new AssertionError("no panel, no native fit");
+        // ikernel refuses a --phone-display width it does not know, and iOS does not boot: these
+        // are the widths kernel/identity.cpp accepts and tests/host/identitytest.cpp checks.
+        if (!java.util.Arrays.equals(PhoneDisplay.WIDTHS, new int[] {320, 346, 360, 390, 406, 460, 520}))
+            throw new AssertionError("PhoneDisplay.WIDTHS changed: change kernel/identity.cpp too");
         checkNativeRim();
         PhoneDisplay stock = new PhoneDisplay(390, 3);
         if (stock.effective(java.util.Collections.emptyList()) != null) throw new AssertionError();
